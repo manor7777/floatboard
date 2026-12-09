@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Floatboard
+GenericName=On-Screen Keyboard
+Comment=Show or hide the floating on-screen keyboard
+Exec=@BIN@
+Icon=input-keyboard
+Terminal=false
+Categories=Utility;Accessibility;
+Keywords=keyboard;osk;on-screen;virtual;touch;
+StartupNotify=false
+NoDisplay=false

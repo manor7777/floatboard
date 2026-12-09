@@ -1,0 +1,60 @@
+/* Floatboard — Windows 11 floating touch keyboard look (dark) */
+
+.floatboard {
+  background-color: rgba(32, 32, 32, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+.floatboard-bar-group { spacing: 2px; }
+
+.floatboard-handle {
+  width: 44px;
+  height: 4px;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.32);
+}
+.floatboard:dragging .floatboard-handle { background-color: #4cc2ff; }
+
+.floatboard-bar-button {
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.floatboard-bar-button:hover { background-color: rgba(255, 255, 255, 0.08); }
+.floatboard-close:hover { background-color: #c42b1c; color: #ffffff; }
+.floatboard-bar-icon { icon-size: 14px; }
+
+.floatboard-key {
+  background-color: #3c3c3c;
+  border-radius: 6px;
+  color: #ffffff;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+.floatboard-key:hover { background-color: #464646; }
+.floatboard-key:active {
+  background-color: #2b2b2b;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.floatboard-key-special { background-color: #2c2c2c; }
+.floatboard-key-special:hover { background-color: #363636; }
+
+.floatboard-key-label { font-weight: 400; }
+.floatboard-key-hint { color: rgba(255, 255, 255, 0.45); }
+
+.floatboard-latched,
+.floatboard-latched:hover {
+  background-color: #4cc2ff;
+  color: #000000;
+}
+.floatboard-locked,
+.floatboard-locked:hover {
+  background-color: #4cc2ff;
+  color: #000000;
+  border: 2px solid #ffffff;
+}
+.floatboard-latched:active,
+.floatboard-locked:active { background-color: #3aa6dd; }

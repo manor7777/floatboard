@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.floatboard" path="/org/gnome/shell/extensions/floatboard/">
+    <key name="pos-x" type="i">
+      <default>-1</default>
+      <summary>Keyboard x position (-1 = centered)</summary>
+    </key>
+    <key name="pos-y" type="i">
+      <default>-1</default>
+      <summary>Keyboard y position (-1 = near the bottom)</summary>
+    </key>
+    <key name="key-size" type="i">
+      <default>46</default>
+      <range min="30" max="90"/>
+      <summary>Size of one key in pixels</summary>
+    </key>
+    <key name="auto-hide" type="b">
+      <default>true</default>
+      <summary>Hide an automatically shown keyboard when focus leaves the text field</summary>
+    </key>
+    <key name="debug" type="b">
+      <default>false</default>
+      <summary>Log focus decisions to the journal</summary>
+    </key>
+  </schema>
+</schemalist>

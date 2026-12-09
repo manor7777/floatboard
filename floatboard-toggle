@@ -1,0 +1,5 @@
+#!/bin/sh
+# Show/hide the Floatboard on-screen keyboard.
+exec gdbus call --session --dest org.gnome.Shell \
+  --object-path /org/gnome/Shell/Extensions/Floatboard \
+  --method org.gnome.Shell.Extensions.Floatboard."${1:-Toggle}" >/dev/null

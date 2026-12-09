@@ -1,0 +1,15 @@
+{
+  "uuid": "floatboard@manor7777.github.io",
+  "name": "Floatboard",
+  "description": "A Windows-style floating on-screen keyboard. Replaces GNOME's docked screen keyboard: pops up when you focus a text field while Accessibility > Screen Keyboard is on, types into every app (Chrome included), can be dragged anywhere and resized, and has a top-bar icon to open it by hand.",
+  "shell-version": [
+    "50"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.floatboard",
+  "url": "https://github.com/manor7777/floatboard",
+  "version-name": "0.1.0",
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ]
+}
