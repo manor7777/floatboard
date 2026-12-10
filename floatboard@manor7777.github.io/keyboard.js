@@ -273,6 +273,10 @@ export class FloatingKeyboard {
     // ---------- keys ----------
 
     _buildKeys() {
+        // Don't leave _pressedKey pointing at a destroyed actor, or a
+        // repeat timer typing for a key that no longer exists.
+        this._releaseKey(this._pressedKey);
+        this._stopRepeat();
         this._grid.destroy_all_children();
         this._keys = [];
 
