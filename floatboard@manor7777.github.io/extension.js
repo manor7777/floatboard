@@ -192,6 +192,7 @@ export default class FloatboardExtension extends Extension {
         const res = Atspi.init(); // 0 = initialised now, 1 = already initialised
         this._debug(`Atspi.init() -> ${res}`);
         Atspi.set_timeout(250, 250);
+        this._shellApps = new WeakMap();
         this._atspiListener = Atspi.EventListener.new(event => this._onAtspiFocus(event));
         this._atspiListener.register(FOCUS_EVENT);
     }
@@ -201,6 +202,7 @@ export default class FloatboardExtension extends Extension {
             return;
         this._atspiListener.deregister(FOCUS_EVENT);
         this._atspiListener = null;
+        this._shellApps = null;
     }
 
     _debug(msg) {
@@ -209,32 +211,58 @@ export default class FloatboardExtension extends Extension {
     }
 
     _onAtspiFocus(event) {
+        // The listener is deregistered when the Screen Keyboard is turned
+        // off, but events already queued may still arrive: drop them cheaply.
+        if (!this._atspiListener)
+            return;
+
         if (!event.detail1) {
             // Something lost focus; hide unless a text field takes it next.
             this._scheduleHide('focus lost');
             return;
         }
 
+        // Every call below is a synchronous D-Bus round trip on the
+        // compositor's main thread, so make as few as possible.
+        const debug = this._settings.get_boolean('debug');
         let editable = false;
         let role = '?';
         try {
             const acc = event.source;
             // Focus inside the shell itself is handled by _onStageFocus;
             // querying our own accessibles over D-Bus would block the shell.
-            // (The pid lookup goes to the bus daemon, not to us.)
-            if (acc.get_process_id() === SHELL_PID)
+            if (this._isShellAccessible(event, acc))
                 return;
             const states = acc.get_state_set();
-            role = acc.get_role_name();
-            editable = (states.contains(Atspi.StateType.EDITABLE) &&
-                        !states.contains(Atspi.StateType.READ_ONLY)) ||
-                       EDITABLE_ROLES.has(acc.get_role());
+            editable = states.contains(Atspi.StateType.EDITABLE) &&
+                       !states.contains(Atspi.StateType.READ_ONLY);
+            if (!editable)
+                editable = EDITABLE_ROLES.has(acc.get_role());
+            if (debug)
+                role = acc.get_role_name();
         } catch (e) {
             this._debug(`AT-SPI lookup failed: ${e.message}`);
             return;
         }
-        this._debug(`app focus: role=${role} editable=${editable}`);
+        if (debug)
+            this._debug(`app focus: role=${role} editable=${editable}`);
         this._onTextFocus(editable);
+    }
+
+    // Whether an event comes from the shell's own process. The pid lookup
+    // asks the bus daemon (not us), but it is still a blocking call, so the
+    // answer is remembered per application: event.sender is the application's
+    // root accessible, which libatspi keeps as one object per bus connection.
+    _isShellAccessible(event, acc) {
+        const app = event.sender;
+        if (!app)
+            return acc.get_process_id() === SHELL_PID;
+        let isShell = this._shellApps.get(app);
+        if (isShell === undefined) {
+            isShell = app.get_process_id() === SHELL_PID;
+            this._shellApps.set(app, isShell);
+        }
+        return isShell;
     }
 
     _onStageFocus() {
