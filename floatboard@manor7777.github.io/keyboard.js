@@ -279,6 +279,7 @@ export class FloatingKeyboard {
         this._stopRepeat();
         this._grid.destroy_all_children();
         this._keys = [];
+        this._labelState = null;
 
         const unit = this._settings.get_int('key-size');
         const gap = Math.max(3, Math.round(unit * 0.11));
@@ -379,26 +380,43 @@ export class FloatingKeyboard {
         return def;
     }
 
+    // Runs on every keymap 'state-changed', which fires for each modifier we
+    // inject, so do nothing unless what the labels depend on has changed, and
+    // then only touch the properties whose value differs.
     _updateLabels() {
         const caps = this._keymap.get_caps_lock_state();
         const shift = this._mods.shift > 0;
+        const m = this._mods;
+        const labelState = `${caps}|${m.shift}|${m.ctrl}|${m.alt}|${m.super}|${m.fn}`;
+        if (labelState === this._labelState)
+            return;
+        this._labelState = labelState;
 
-        for (const {def, actor, label, hint, icon} of this._keys) {
+        for (const key of this._keys) {
+            const {def, actor, label, hint, icon} = key;
             const eff = this._effective(def);
+            let text, hintText = '', useIcon = false;
             if (eff.char) {
                 const upper = isLetter(eff.char) ? shift !== caps : shift;
-                label.text = upper ? eff.shifted : eff.char;
-                if (hint)
-                    hint.text = shift ? eff.char : eff.shifted;
+                text = upper ? eff.shifted : eff.char;
+                hintText = shift ? eff.char : eff.shifted;
             } else {
-                label.text = eff.label ?? '';
-                if (icon) {
-                    const useIcon = eff.icon === def.icon && !(this._mods.fn && def.fn);
-                    icon.visible = useIcon;
-                    label.visible = !useIcon;
-                }
-                if (hint)
-                    hint.text = '';
+                text = eff.label ?? '';
+                useIcon = !!icon && eff.icon === def.icon && !(this._mods.fn && def.fn);
+            }
+
+            if (key.text !== text) {
+                key.text = text;
+                label.text = text;
+            }
+            if (hint && key.hintText !== hintText) {
+                key.hintText = hintText;
+                hint.text = hintText;
+            }
+            if (icon && key.useIcon !== useIcon) {
+                key.useIcon = useIcon;
+                icon.visible = useIcon;
+                label.visible = !useIcon;
             }
 
             let state = 0;
@@ -406,12 +424,15 @@ export class FloatingKeyboard {
                 state = this._mods[def.mod];
             else if (def.caps)
                 state = caps ? 2 : 0;
-            actor.remove_style_class_name('floatboard-latched');
-            actor.remove_style_class_name('floatboard-locked');
-            if (state === 1)
-                actor.add_style_class_name('floatboard-latched');
-            else if (state === 2)
-                actor.add_style_class_name('floatboard-locked');
+            if (key.state !== state) {
+                key.state = state;
+                actor.remove_style_class_name('floatboard-latched');
+                actor.remove_style_class_name('floatboard-locked');
+                if (state === 1)
+                    actor.add_style_class_name('floatboard-latched');
+                else if (state === 2)
+                    actor.add_style_class_name('floatboard-locked');
+            }
         }
     }
 
