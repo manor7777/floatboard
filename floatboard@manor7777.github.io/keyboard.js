@@ -216,10 +216,13 @@ export class FloatingKeyboard {
             return;
         this._touch();
         const [px, py] = event.get_coords();
+        // Sequences are boxed values, so each get_event_sequence() call gives
+        // a fresh JS wrapper; compare touch slots instead (null for a mouse).
+        const sequence = event.get_event_sequence();
         this._drag = {
             dx: px - this.actor.x,
             dy: py - this.actor.y,
-            sequence: event.get_event_sequence(),
+            slot: sequence ? sequence.get_slot() : null,
             grab: global.stage.grab(this.actor),
         };
         this.actor.add_style_pseudo_class('dragging');
@@ -228,6 +231,15 @@ export class FloatingKeyboard {
 
     _onDragEvent(event) {
         const type = event.type();
+        const isTouch = type === Clutter.EventType.TOUCH_BEGIN ||
+            type === Clutter.EventType.TOUCH_UPDATE ||
+            type === Clutter.EventType.TOUCH_END || type === Clutter.EventType.TOUCH_CANCEL;
+        // Only the finger that started the drag may move or end it.
+        if (isTouch) {
+            const sequence = event.get_event_sequence();
+            if (this._drag.slot === null || !sequence || sequence.get_slot() !== this._drag.slot)
+                return Clutter.EVENT_PROPAGATE;
+        }
         const isMotion = type === Clutter.EventType.MOTION ||
             type === Clutter.EventType.TOUCH_UPDATE;
         const isEnd = type === Clutter.EventType.BUTTON_RELEASE ||
